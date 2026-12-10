@@ -203,6 +203,7 @@ body{padding-bottom:166px}
 .quran-actions button,.quran-range-panel button{min-height:46px;touch-action:manipulation}
 button,select,input{touch-action:manipulation}
 @media(max-width:520px){#quranAudioDock{padding-top:8px;bottom:calc(66px + env(safe-area-inset-bottom))}#quranDockTitle{font-size:.82rem}body{padding-bottom:172px}}
+.dock-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.dock-stop{flex:0 0 auto;min-height:40px;padding:7px 12px;border-radius:10px;background:#f6e5bd;color:#493715;font-weight:900;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -936,7 +937,7 @@ function playQuranFromStart(){
  document.getElementById('quranFromAyah').value=1;document.getElementById('quranToAyah').value=quranCurrentAyahs.length;document.getElementById('quranRepeat').value=1;playQuranRange();
 }
 document.addEventListener('DOMContentLoaded',()=>{const player=document.getElementById('quranMainAudio');if(player)player.addEventListener('ended',playNextQuranAyah);});
-document.addEventListener('DOMContentLoaded',()=>{const player=document.getElementById('quranMainAudio');if(player){player.addEventListener('pause',()=>{if(!player.ended)clearQuranWordHighlight();});player.addEventListener('ended',clearQuranWordHighlight);player.addEventListener('error',()=>{const t=document.getElementById('quranDockTitle');if(t)t.textContent='Audio konnte nicht geladen werden';});}});
+document.addEventListener('DOMContentLoaded',()=>{const player=document.getElementById('quranMainAudio');if(player){player.addEventListener('ended',clearQuranWordHighlight);player.addEventListener('error',()=>{const t=document.getElementById('quranDockTitle');if(t)t.textContent='Audio konnte nicht geladen werden';});}});
 
 const prophetStories=[
 ['Adam','Allah erschuf Adam und lehrte ihn die Namen. Adam und seine Frau lebten zunächst im Garten. Nachdem sie von dem Baum gegessen hatten, wandten sie sich reuevoll Allah zu. Allah nahm ihre Reue an und bestimmte, dass die Menschen auf der Erde leben. Adam gilt als erster Mensch und erster Prophet.','Lehre: Fehler eingestehen, um Vergebung bitten und aus Fehlern lernen.'],
@@ -1256,8 +1257,11 @@ window.addEventListener('beforeinstallprompt', event => {
 
 <div id="quranAudioDock" role="region" aria-label="Qur'an Audio-Player">
  <div class="dock-inner">
-  <div id="quranDockTitle" aria-live="polite">Qur'an-Audio bereit</div>
-  <audio id="quranMainAudio" controls preload="none" aria-label="Qur’an-Audio abspielen, pausieren und steuern"></audio>
+  <div class="dock-head">
+   <div id="quranDockTitle" aria-live="polite">Qur'an-Audio bereit</div>
+   <button type="button" class="dock-stop" onclick="stopQuranAudio()" aria-label="Wiedergabe stoppen">⏹ Stop</button>
+  </div>
+  <audio id="quranMainAudio" controls preload="none" aria-label="Qur’an-Audio abspielen und pausieren"></audio>
  </div>
 </div>
 
