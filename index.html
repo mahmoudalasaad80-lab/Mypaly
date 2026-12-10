@@ -861,7 +861,7 @@ function startQuranWordAudio(words,chapter,verse,index,button,requestId){
  }
  item=item||words[index];
  if(!item)throw new Error('Für dieses Wort ist keine Einzelaufnahme verfügbar.');
- const audioUrl=/^https?:/i.test(item.audio_url)?item.audio_url:new URL(item.audio_url.replace(/^\\/+/,''),'https://audio.qurancdn.com/').href;
+ const audioUrl=/^https?:/i.test(item.audio_url)?item.audio_url:new URL(item.audio_url.replace(/^\/+/,''),'https://audio.qurancdn.com/').href;
  clearQuranWordHighlight();if(button)button.classList.add('playing');
  player.src=audioUrl;player.playbackRate=1;
  showQuranDock('Wort · Sure '+chapter+', Vers '+verse+' · '+(item.text_uthmani||button?.textContent||''));
