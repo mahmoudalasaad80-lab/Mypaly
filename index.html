@@ -823,10 +823,11 @@ async function loadQuranSurah(){
   if(ar.code!==200||(tr&&tr.code!==200)||audio.code!==200)throw new Error('Sure nicht verfügbar');
   quranCurrentAyahs=ar.data.ayahs.map((a,i)=>({number:a.numberInSurah,arabic:a.text,translation:tr?.data.ayahs[i]?.text||'',audio:audio.data.ayahs[i]?.audio||''}));
   const meta=ar.data;status.textContent=meta.englishName+' ('+meta.name+') · '+meta.ayahs.length+' Verse · '+(edition==='quranArabicOnly'?'Arabisch':edition)+' · '+(meta.revelationType==='Meccan'?'mekkanisch':'medinensisch');
-  renderQuranAyahs();document.getElementById('quranFromAyah').value=1;document.getElementById('quranToAyah').value=quranCurrentAyahs.length;document.getElementById('quranPlaybackStatus').textContent='Bereit: '+quranCurrentAyahs.length+' Verse geladen.';
+  renderQuranAyahs();showQuranDock('Sure geladen · Tippe ein Wort oder starte die Vers-Rezitation');document.getElementById('quranFromAyah').value=1;document.getElementById('quranToAyah').value=quranCurrentAyahs.length;document.getElementById('quranPlaybackStatus').textContent='Bereit: '+quranCurrentAyahs.length+' Verse geladen.';
  }catch(e){status.textContent='Diese Übersetzung konnte nicht geladen werden. Wähle eine andere Sprache oder versuche es später erneut.';}
 }
 const quranWordAudioCache=new Map();
+let quranWordRequestId=0;
 function showQuranDock(title){const dock=document.getElementById('quranAudioDock');if(dock)dock.classList.add('visible');const label=document.getElementById('quranDockTitle');if(label)label.textContent=title||'Qur’an-Rezitation';}
 function clearQuranWordHighlight(){document.querySelectorAll('.quran-word.playing').forEach(el=>el.classList.remove('playing'));}
 async function getQuranWordAudio(chapter,verse){
@@ -835,24 +836,30 @@ async function getQuranWordAudio(chapter,verse){
  const response=await fetch(url);if(!response.ok)throw new Error('Wort-Audio konnte nicht geladen werden.');
  const data=await response.json();const words=(data.verse&&data.verse.words)||[];
  const playable=words.filter(w=>w.char_type_name==='word'&&w.audio_url);
- if(!playable.length)throw new Error('Für dieses Wort ist keine Einzelaufnahme verfügbar.');
+ if(!playable.length)throw new Error('Für diesen Vers sind keine Einzelwort-Aufnahmen verfügbar.');
  quranWordAudioCache.set(key,playable);return playable;
 }
 async function speakQuranWord(chapter,verse,index,button){
  const player=document.getElementById('quranMainAudio');if(!player)return;
+ const requestId=++quranWordRequestId;
+ // Eine neue Wortauswahl bricht jede vorherige Wort- oder Verswiedergabe ab.
+ quranPlaybackActive=false;quranPlayQueue=[];quranQueueIndex=0;player.pause();clearQuranWordHighlight();
+ showQuranDock('Lade Wort · Sure '+chapter+', Vers '+verse+' …');
  try{
-  // Eine Wortauswahl beendet eine eventuell laufende Vers-Wiedergabeschlange.
-  quranPlaybackActive=false;quranPlayQueue=[];quranQueueIndex=0;
-  player.pause();
-  if(window.speechSynthesis)window.speechSynthesis.cancel();
-  showQuranDock('Lade einzelnes Wort · Sure '+chapter+', Vers '+verse+' …');
-  const words=await getQuranWordAudio(chapter,verse);const item=words[index];
-  if(!item)throw new Error('Die Einzelaufnahme für dieses Wort wurde nicht gefunden.');
-  clearQuranWordHighlight();if(button)button.classList.add('playing');
+  const words=await getQuranWordAudio(chapter,verse);
+  if(requestId!==quranWordRequestId)return;
+  const item=words[index];
+  if(!item)throw new Error('Für dieses Wort ist keine Einzelaufnahme verfügbar.');
   const audioUrl=/^https?:/i.test(item.audio_url)?item.audio_url:new URL(item.audio_url.replace(/^\/+/,''),'https://audio.qurancdn.com/').href;
-  player.pause();player.src=audioUrl;player.playbackRate=1;showQuranDock('Einzelnes Wort · Sure '+chapter+', Vers '+verse+' · '+(item.text_uthmani||button?.textContent||''));
+  clearQuranWordHighlight();if(button)button.classList.add('playing');
+  player.src=audioUrl;player.playbackRate=1;
+  showQuranDock('Wort · Sure '+chapter+', Vers '+verse+' · '+(item.text_uthmani||button?.textContent||''));
   await player.play();
- }catch(error){showQuranDock('Audio nicht verfügbar');showToast(error.message||'Wort-Audio konnte nicht abgespielt werden.');}
+ }catch(error){
+  if(requestId!==quranWordRequestId)return;
+  clearQuranWordHighlight();showQuranDock('Audio nicht verfügbar');
+  showToast(error.message||'Wort-Audio konnte nicht abgespielt werden.');
+ }
 }
 function renderQuranAyahs(){
  const host=document.getElementById('quranAyahs'); if(!host)return;host.innerHTML='';
