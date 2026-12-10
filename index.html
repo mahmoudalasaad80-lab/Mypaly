@@ -198,10 +198,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #quranDockTitle{font-weight:900;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
 #quranMainAudio{display:block;width:100%;height:42px;margin:0;accent-color:#f5d17b}
 body{padding-bottom:166px}
-.quran-word{min-width:40px;min-height:46px;padding:5px 7px;margin:3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.quran-word.playing{background:#ffe5a0!important;color:#382b0b!important;outline:3px solid #d5a73d}
-@media(max-width:520px){#quranAudioDock{padding-top:8px;bottom:calc(66px + env(safe-area-inset-bottom))}#quranDockTitle{font-size:.82rem}body{padding-bottom:172px}}#quranDockTitle{font-size:.82rem}}
-
-.quran-actions button,.quran-range-panel button{min-height:46px;touch-action:manipulation}button,select,input{touch-action:manipulation}
+.quran-word{min-width:40px;min-height:46px;padding:5px 7px;margin:3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.quran-word.playing{background:#ffe5a0!important;color:#382b0b!important;outline:3px solid #d5a73d}
+.quran-actions button,.quran-range-panel button{min-height:46px;touch-action:manipulation}
+button,select,input{touch-action:manipulation}
+@media(max-width:520px){#quranAudioDock{padding-top:8px;bottom:calc(66px + env(safe-area-inset-bottom))}#quranDockTitle{font-size:.82rem}body{padding-bottom:172px}}
 </style>
 </head>
 <body>
@@ -888,7 +889,7 @@ function renderQuranAyahs(){
   const card=document.createElement('article');card.className='quran-ayah';
   const meta=document.createElement('div');meta.className='quran-meta';meta.textContent='Vers '+a.number;card.append(meta);
   const ar=document.createElement('div');ar.className='quran-arabic';ar.lang='ar';ar.dir='rtl';
-  a.arabic.trim().split(/\\s+/).filter(Boolean).forEach((word,index)=>{const btn=document.createElement('button');btn.type='button';btn.className='quran-word';btn.textContent=word;btn.dataset.wordIndex=String(index);btn.title='Einmal tippen: Wort anhören';btn.setAttribute('aria-label','Wort '+(index+1)+' anhören: '+word);btn.onclick=()=>speakQuranWord(Number(document.getElementById('quranSurah').value),a.number,index,btn);btn.onfocus=()=>prefetchQuranWords(Number(document.getElementById('quranSurah').value),a.number);ar.append(btn);ar.append(document.createTextNode(' '));});
+  a.arabic.trim().split(/\s+/).filter(Boolean).forEach((word,index)=>{const btn=document.createElement('button');btn.type='button';btn.className='quran-word';btn.textContent=word;btn.dataset.wordIndex=String(index);btn.title='Einmal tippen: Wort anhören';btn.setAttribute('aria-label','Wort '+(index+1)+' anhören: '+word);btn.onclick=()=>speakQuranWord(Number(document.getElementById('quranSurah').value),a.number,index,btn);btn.onfocus=()=>prefetchQuranWords(Number(document.getElementById('quranSurah').value),a.number);ar.append(btn);ar.append(document.createTextNode(' '));});
   card.append(ar);
   if(a.translation){const tr=document.createElement('div');tr.className='quran-translation';tr.textContent=a.translation;card.append(tr);}
   const practice=document.createElement('button');practice.type='button';practice.textContent='🎙️ Diesen Vers üben';practice.style.cssText='margin-top:8px;padding:9px 12px;border-radius:10px;background:#e8f3e9;color:#23563d;font-weight:800';practice.onclick=()=>{tartilExpectedAyah=a.arabic;document.getElementById('tartilStatus').textContent='Vers '+a.number+' ausgewählt. Tippe auf „Meine Rezitation aufnehmen“.';document.getElementById('tartilResult').textContent=''};card.append(practice);
@@ -897,7 +898,7 @@ function renderQuranAyahs(){
  });
  if('IntersectionObserver' in window){
   const wordObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
-   if(entry.isIntersecting){const card=entry.target;const match=card.querySelector('.quran-meta')?.textContent.match(/\\d+/);const verse=Number(match?.[0]);const chapter=Number(document.getElementById('quranSurah').value);if(verse&&chapter)prefetchQuranWords(chapter,verse);wordObserver.unobserve(card);}
+   if(entry.isIntersecting){const card=entry.target;const match=card.querySelector('.quran-meta')?.textContent.match(/\d+/);const verse=Number(match?.[0]);const chapter=Number(document.getElementById('quranSurah').value);if(verse&&chapter)prefetchQuranWords(chapter,verse);wordObserver.unobserve(card);}
   }),{rootMargin:'500px 0px'});
   host.querySelectorAll('.quran-ayah').forEach(card=>wordObserver.observe(card));
  }else{quranCurrentAyahs.slice(0,3).forEach(a=>prefetchQuranWords(Number(document.getElementById('quranSurah').value),a.number));}
